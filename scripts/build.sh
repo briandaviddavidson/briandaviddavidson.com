@@ -14,6 +14,7 @@
 #                              cloned over SSH; unlisted until its spring 2027 launch)
 #   /congress/                 Vite build of briandaviddavidson/congress (private repo, cloned
 #                              over SSH; unlisted: no card, no sitemap entry)
+#   /word/                     Vite build of briandaviddavidson/word-of-the-year
 #   /projections/, /git-and-github/, /d3-maptime/
 #                              Maptime talk decks, from each repo's default branch
 set -euo pipefail
@@ -123,6 +124,15 @@ git clone -q --depth 1 "git@github.com:$OWNER/congress.git" "$WORK/congress"
   cd "$WORK/congress"
   npm ci --silent --no-audit --no-fund
   npx vite build --base /congress/ --outDir "$OLDPWD/$OUT/congress" --emptyOutDir --logLevel warn
+)
+
+echo "Building /word/"
+git clone -q --depth 1 "https://github.com/$OWNER/word-of-the-year.git" "$WORK/word-of-the-year"
+# Processed data and findings are committed, so the build needs no network or keys.
+(
+  cd "$WORK/word-of-the-year"
+  npm ci --silent --no-audit --no-fund
+  npx vite build --base /word/ --outDir "$OLDPWD/$OUT/word" --emptyOutDir --logLevel warn
 )
 
 echo "Built $OUT/ ($(du -sh "$OUT" | cut -f1))"

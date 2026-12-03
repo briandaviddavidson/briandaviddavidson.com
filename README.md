@@ -45,6 +45,7 @@ npx sass --no-source-map sass/portfolio.scss css/portfolio.css
 | `/names/` | [baby-names](https://github.com/briandaviddavidson/baby-names), Next.js static export built with `npm run build` |
 | `/oscars/` | [best-picture](https://github.com/briandaviddavidson/best-picture), Vite build with `--base /oscars/` |
 | `/spelling-bee/` | [spelling-bee](https://github.com/briandaviddavidson/spelling-bee), Vite build with `--base /spelling-bee/`. Optional Google map: set `SPELLING_BEE_MAPS_KEY` (restricted to `briandaviddavidson.com/spelling-bee/*`) and `SPELLING_BEE_MAP_ID`; without them it draws an SVG map |
+| `/word/` | [word-of-the-year](https://github.com/briandaviddavidson/word-of-the-year), Vite build with `--base /word/` |
 | `/redistricting/` | [redistricting](https://github.com/briandaviddavidson/redistricting) (private), Vite build. **Unlisted:** no card and no sitemap entry; shared by link only |
 | `/cherry-blossoms/` | [cherry-blossoms](https://github.com/briandaviddavidson/cherry-blossoms) (private), Vite build. **Unlisted until its spring 2027 launch:** no card and no sitemap entry |
 | `/congress/` | [congress](https://github.com/briandaviddavidson/congress) (private), Vite build. **Unlisted:** no card and no sitemap entry; shared by link only |
