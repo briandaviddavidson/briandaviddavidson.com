@@ -22,6 +22,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Silence the url.parse() deprecation notice that dependencies in the sub-builds print.
+export NODE_OPTIONS="${NODE_OPTIONS:-} --no-deprecation"
+
 OWNER=briandaviddavidson
 OUT=dist
 TALKS=(projections git-and-github d3-maptime)
@@ -51,7 +54,8 @@ done
 echo "Building /time/"
 git clone -q --depth 1 "https://github.com/$OWNER/time-person-of-the-year.git" "$WORK/time"
 # PUBLIC_URL sets the app's base path here, whatever `homepage` says in its package.json.
-(cd "$WORK/time" && yarn install --frozen-lockfile --silent && PUBLIC_URL=/time yarn -s build)
+# The time repo has a harmless unmet @types/react peer warning; filter just that line.
+(cd "$WORK/time" && yarn install --frozen-lockfile --silent 2> >(grep -v "unmet peer dependency" >&2) && PUBLIC_URL=/time yarn -s build)
 cp -R "$WORK/time/build" "$OUT/time"
 
 echo "Building /nobel/"
@@ -75,7 +79,7 @@ git clone -q --depth 1 "https://github.com/$OWNER/best-picture.git" "$WORK/oscar
 (
   cd "$WORK/oscars"
   npm ci --silent --no-audit --no-fund
-  npx vite build --base /oscars/ --outDir "$OLDPWD/$OUT/oscars" --emptyOutDir --logLevel warn
+  npx vite build --base /oscars/ --outDir "$OLDPWD/$OUT/oscars" --emptyOutDir --logLevel error
 )
 
 echo "Building /spelling-bee/"
@@ -89,7 +93,7 @@ git clone -q --depth 1 "https://github.com/$OWNER/spelling-bee.git" "$WORK/spell
   npm ci --silent --no-audit --no-fund
   VITE_GOOGLE_MAPS_API_KEY="${SPELLING_BEE_MAPS_KEY:-}" \
   VITE_GOOGLE_MAPS_MAP_ID="${SPELLING_BEE_MAP_ID:-}" \
-    npx vite build --base /spelling-bee/ --outDir "$OLDPWD/$OUT/spelling-bee" --emptyOutDir --logLevel warn
+    npx vite build --base /spelling-bee/ --outDir "$OLDPWD/$OUT/spelling-bee" --emptyOutDir --logLevel error
 )
 
 echo "Building /redistricting/"
@@ -103,7 +107,7 @@ git clone -q --depth 1 "git@github.com:$OWNER/redistricting.git" "$WORK/redistri
   npm ci --silent --no-audit --no-fund
   VITE_GOOGLE_MAPS_API_KEY="${REDISTRICTING_MAPS_KEY:-}" \
   VITE_GOOGLE_MAPS_MAP_ID="${REDISTRICTING_MAP_ID:-}" \
-    npx vite build --base /redistricting/ --outDir "$OLDPWD/$OUT/redistricting" --emptyOutDir --logLevel warn
+    npx vite build --base /redistricting/ --outDir "$OLDPWD/$OUT/redistricting" --emptyOutDir --logLevel error
 )
 
 echo "Building /cherry-blossoms/"
@@ -114,7 +118,7 @@ git clone -q --depth 1 "git@github.com:$OWNER/cherry-blossoms.git" "$WORK/cherry
 (
   cd "$WORK/cherry-blossoms"
   npm ci --silent --no-audit --no-fund
-  npx vite build --base /cherry-blossoms/ --outDir "$OLDPWD/$OUT/cherry-blossoms" --emptyOutDir --logLevel warn
+  npx vite build --base /cherry-blossoms/ --outDir "$OLDPWD/$OUT/cherry-blossoms" --emptyOutDir --logLevel error
 )
 
 echo "Building /congress/"
@@ -125,7 +129,7 @@ git clone -q --depth 1 "git@github.com:$OWNER/congress.git" "$WORK/congress"
 (
   cd "$WORK/congress"
   npm ci --silent --no-audit --no-fund
-  npx vite build --base /congress/ --outDir "$OLDPWD/$OUT/congress" --emptyOutDir --logLevel warn
+  npx vite build --base /congress/ --outDir "$OLDPWD/$OUT/congress" --emptyOutDir --logLevel error
 )
 
 echo "Building /word/"
@@ -134,7 +138,7 @@ git clone -q --depth 1 "https://github.com/$OWNER/word-of-the-year.git" "$WORK/w
 (
   cd "$WORK/word-of-the-year"
   npm ci --silent --no-audit --no-fund
-  npx vite build --base /word/ --outDir "$OLDPWD/$OUT/word" --emptyOutDir --logLevel warn
+  npx vite build --base /word/ --outDir "$OLDPWD/$OUT/word" --emptyOutDir --logLevel error
 )
 
 echo "Building /housing/"
@@ -145,7 +149,7 @@ git clone -q --depth 1 "https://github.com/$OWNER/public-housing.git" "$WORK/pub
 (
   cd "$WORK/public-housing"
   npm ci --silent --no-audit --no-fund
-  npx vite build --base /housing/ --outDir "$OLDPWD/$OUT/housing" --emptyOutDir --logLevel warn
+  npx vite build --base /housing/ --outDir "$OLDPWD/$OUT/housing" --emptyOutDir --logLevel error
 )
 
 echo "Built $OUT/ ($(du -sh "$OUT" | cut -f1))"
