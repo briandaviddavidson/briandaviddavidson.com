@@ -5,8 +5,23 @@
     "trailingSlash": true,
     "redirects": [
       {
-        "regex": "^/time-person-of-the-year(?:/(?P<path>.*))?$",
-        "destination": "/time/:path",
+        "regex": "^/time-person-of-the-year/?$",
+        "destination": "/stories/time/",
+        "type": 301
+      },
+      {
+        "regex": "^/time-person-of-the-year/(?P<path>.+)$",
+        "destination": "/stories/time/:path",
+        "type": 301
+      },
+      {
+        "regex": "^/(?P<story>time|nobel|names|oscars|spelling-bee|word|redistricting|cherry-blossoms|congress|housing)/?$",
+        "destination": "/stories/:story/",
+        "type": 301
+      },
+      {
+        "regex": "^/(?P<story>time|nobel|names|oscars|spelling-bee|word|redistricting|cherry-blossoms|congress|housing)/(?P<path>.+)$",
+        "destination": "/stories/:story/:path",
         "type": 301
       },
       {
@@ -64,7 +79,7 @@
         ]
       },
       {
-        "source": "/time/assets/**",
+        "source": "/stories/time/assets/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -73,7 +88,7 @@
         ]
       },
       {
-        "source": "/nobel/_next/static/**",
+        "source": "/stories/nobel/_next/static/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -82,7 +97,7 @@
         ]
       },
       {
-        "source": "/oscars/assets/**",
+        "source": "/stories/oscars/assets/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -91,7 +106,7 @@
         ]
       },
       {
-        "source": "/spelling-bee/assets/**",
+        "source": "/stories/spelling-bee/assets/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -100,7 +115,7 @@
         ]
       },
       {
-        "source": "/redistricting/assets/**",
+        "source": "/stories/redistricting/assets/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -109,7 +124,7 @@
         ]
       },
       {
-        "source": "/word/assets/**",
+        "source": "/stories/word/assets/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -118,7 +133,7 @@
         ]
       },
       {
-        "source": "/cherry-blossoms/assets/**",
+        "source": "/stories/cherry-blossoms/assets/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -127,7 +142,7 @@
         ]
       },
       {
-        "source": "/housing/assets/**",
+        "source": "/stories/housing/assets/**",
         "headers": [
           {
             "key": "Cache-Control",

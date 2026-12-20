@@ -10,6 +10,7 @@ Source for my personal portfolio site, [briandaviddavidson.com](https://briandav
 | `stories/index.html` | All data stories; the homepage shows the three newest. Add a card to both when you ship a new story |
 | `talks/index.html` | Conference talks and Maptime slide decks |
 | `sass/portfolio.scss` | Styles (source) |
+| `css/story-bar.css`, `js/story-bar.js` | Top bar, reading line and end-of-story links that `build.sh` adds to every data story |
 | `css/portfolio.css` | Compiled styles; commit it alongside the Sass |
 | `fonts/montserrat-700-latin.woff2` | Self-hosted heading font (cached for a year: rename the file if you replace it) |
 | `images/` | Headshot and project screenshots (WebP with JPEG fallback), `social-card.jpg` for link previews, site icons |
@@ -40,16 +41,17 @@ npx sass --no-source-map sass/portfolio.scss css/portfolio.css
 |---|---|
 | `/`, `/stories/`, `/talks/` | This repo |
 | `/google-dash/` | Retired; 301-redirects to `/` (see `firebase.json`) |
-| `/time/` | [time-person-of-the-year](https://github.com/briandaviddavidson/time-person-of-the-year), built with `yarn build` (`/time-person-of-the-year/` redirects here) |
-| `/nobel/` | [nobel-prize-winners](https://github.com/briandaviddavidson/nobel-prize-winners), Next.js static export built with `npm run build` |
-| `/names/` | [baby-names](https://github.com/briandaviddavidson/baby-names), Next.js static export built with `npm run build` |
-| `/oscars/` | [best-picture](https://github.com/briandaviddavidson/best-picture), Vite build with `--base /oscars/` |
-| `/spelling-bee/` | [spelling-bee](https://github.com/briandaviddavidson/spelling-bee), Vite build with `--base /spelling-bee/`. Optional Google map: set `SPELLING_BEE_MAPS_KEY` (restricted to `briandaviddavidson.com/spelling-bee/*`) and `SPELLING_BEE_MAP_ID`; without them it draws an SVG map |
-| `/housing/` | [public-housing](https://github.com/briandaviddavidson/public-housing), Vite build with `--base /housing/`. **Unlisted** while its remaining charts are built: no card and no sitemap entry |
-| `/word/` | [word-of-the-year](https://github.com/briandaviddavidson/word-of-the-year), Vite build with `--base /word/` |
-| `/redistricting/` | [redistricting](https://github.com/briandaviddavidson/redistricting) (private), Vite build. **Unlisted:** no card and no sitemap entry; shared by link only |
-| `/cherry-blossoms/` | [cherry-blossoms](https://github.com/briandaviddavidson/cherry-blossoms) (private), Vite build. **Unlisted until its spring 2027 launch:** no card and no sitemap entry |
-| `/congress/` | [congress](https://github.com/briandaviddavidson/congress) (private), Vite build. **Unlisted:** no card and no sitemap entry; shared by link only |
+| `/stories/time/` | [time-person-of-the-year](https://github.com/briandaviddavidson/time-person-of-the-year), built with `yarn build` (`/time-person-of-the-year/` redirects here) |
+| `/stories/nobel/` | [nobel-prize-winners](https://github.com/briandaviddavidson/nobel-prize-winners), Next.js static export built with `npm run build` |
+| `/stories/names/` | [baby-names](https://github.com/briandaviddavidson/baby-names), Next.js static export built with `npm run build` |
+| `/stories/oscars/` | [best-picture](https://github.com/briandaviddavidson/best-picture), Vite build with `--base /stories/oscars/` |
+| `/stories/spelling-bee/` | [spelling-bee](https://github.com/briandaviddavidson/spelling-bee), Vite build with `--base /stories/spelling-bee/`. Optional Google map: set `SPELLING_BEE_MAPS_KEY` (restricted to `briandaviddavidson.com/stories/spelling-bee/*`) and `SPELLING_BEE_MAP_ID`; without them it draws an SVG map |
+| `/stories/housing/` | [public-housing](https://github.com/briandaviddavidson/public-housing), Vite build with `--base /stories/housing/`. **Unlisted** while its remaining charts are built: no card and no sitemap entry |
+| `/stories/word/` | [word-of-the-year](https://github.com/briandaviddavidson/word-of-the-year), Vite build with `--base /stories/word/` |
+| `/stories/redistricting/` | [redistricting](https://github.com/briandaviddavidson/redistricting) (private), Vite build. **Unlisted:** no card and no sitemap entry; shared by link only |
+| `/stories/cherry-blossoms/` | [cherry-blossoms](https://github.com/briandaviddavidson/cherry-blossoms) (private), Vite build. **Unlisted until its spring 2027 launch:** no card and no sitemap entry |
+| `/stories/congress/` | [congress](https://github.com/briandaviddavidson/congress) (private), Vite build. **Unlisted:** no card and no sitemap entry; shared by link only |
+| `/time/`, `/nobel/`, … | Old story paths; each 301-redirects to `/stories/<name>/` (see `firebase.json`). Add a new story to `build.sh` under `/stories/` only |
 | `/projections/` | [projections](https://github.com/briandaviddavidson/projections), Maptime talk |
 | `/git-and-github/` | [git-and-github](https://github.com/briandaviddavidson/git-and-github), Maptime talk |
 | `/d3-maptime/` | [d3-maptime](https://github.com/briandaviddavidson/d3-maptime), Maptime talk |
@@ -65,7 +67,7 @@ npx firebase-tools deploy --only hosting
 
 `build.sh` copies an explicit list of portfolio files into `dist/`, so nothing else in this repo is published. It then clones the project repos above and adds them under their paths, building the TIME app with Yarn and the Nobel, baby names, Best Picture and Spelling Bee sites with npm.
 
-The redistricting, cherry-blossoms and congress repos are private, so `build.sh` clones them over SSH with your GitHub credentials. Its Google map is optional: set `REDISTRICTING_MAPS_KEY` (restricted to `briandaviddavidson.com/redistricting/*`) and `REDISTRICTING_MAP_ID` before running `build.sh`; without them the page uses its built-in SVG map.
+The redistricting, cherry-blossoms and congress repos are private, so `build.sh` clones them over SSH with your GitHub credentials. Its Google map is optional: set `REDISTRICTING_MAPS_KEY` (restricted to `briandaviddavidson.com/stories/redistricting/*`) and `REDISTRICTING_MAP_ID` before running `build.sh`; without them the page uses its built-in SVG map.
 
 Rerun it whenever any of those repos change. Before a risky change, deploy to a temporary preview URL first:
 
