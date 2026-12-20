@@ -2,20 +2,20 @@
 # Assemble the whole site into dist/ for Firebase Hosting:
 #   /                          this repo (portfolio page)
 #   /stories/, /talks/         this repo (index pages for data stories and talks)
-#   /time/                     built from briandaviddavidson/time-person-of-the-year
-#                              (/time-person-of-the-year/ redirects here; see firebase.json)
-#   /nobel/                    Next.js static export of briandaviddavidson/nobel-prize-winners
-#   /names/                    Next.js static export of briandaviddavidson/baby-names
-#   /oscars/                   Vite build of briandaviddavidson/best-picture
-#   /spelling-bee/             Vite build of briandaviddavidson/spelling-bee
-#   /redistricting/            Vite build of briandaviddavidson/redistricting (private repo,
+#   /stories/time/             built from briandaviddavidson/time-person-of-the-year
+#                              (old paths like /time/ redirect here; see firebase.json)
+#   /stories/nobel/            Next.js static export of briandaviddavidson/nobel-prize-winners
+#   /stories/names/            Next.js static export of briandaviddavidson/baby-names
+#   /stories/oscars/           Vite build of briandaviddavidson/best-picture
+#   /stories/spelling-bee/     Vite build of briandaviddavidson/spelling-bee
+#   /stories/redistricting/    Vite build of briandaviddavidson/redistricting (private repo,
 #                              cloned over SSH; unlisted: no card, no sitemap entry)
-#   /cherry-blossoms/          Vite build of briandaviddavidson/cherry-blossoms (private for now,
+#   /stories/cherry-blossoms/  Vite build of briandaviddavidson/cherry-blossoms (private for now,
 #                              cloned over SSH; unlisted until its spring 2027 launch)
-#   /congress/                 Vite build of briandaviddavidson/congress (private repo, cloned
+#   /stories/congress/         Vite build of briandaviddavidson/congress (private repo, cloned
 #                              over SSH; unlisted: no card, no sitemap entry)
-#   /word/                     Vite build of briandaviddavidson/word-of-the-year
-#   /housing/                  Vite build of briandaviddavidson/public-housing (unlisted while
+#   /stories/word/             Vite build of briandaviddavidson/word-of-the-year
+#   /stories/housing/          Vite build of briandaviddavidson/public-housing (unlisted while
 #                              its remaining charts are built: no card, no sitemap entry)
 #   /projections/, /git-and-github/, /d3-maptime/
 #                              Maptime talk decks, from each repo's default branch
@@ -35,8 +35,10 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 
 # Portfolio: an explicit list, so nothing else in the repo is published.
+mkdir -p "$OUT/stories"
 cp -R index.html 404.html favicon.ico apple-touch-icon.png site.webmanifest robots.txt sitemap.xml \
-  Davidson_Thesis.pdf css fonts images stories talks "$OUT"/
+  Davidson_Thesis.pdf css js fonts images talks "$OUT"/
+cp stories/index.html "$OUT/stories/"
 
 # Cache-bust the stylesheet: it's cached for a day, so give each version its
 # own URL. Otherwise a returning visitor can get new HTML with old CSS.
@@ -51,55 +53,55 @@ for talk in "${TALKS[@]}"; do
   git -C "$WORK/$talk" archive HEAD | tar -x -C "$OUT/$talk"
 done
 
-echo "Building /time/"
+echo "Building /stories/time/"
 git clone -q --depth 1 "https://github.com/$OWNER/time-person-of-the-year.git" "$WORK/time"
 # PUBLIC_URL sets the app's base path here, whatever `homepage` says in its package.json.
 # The time repo has a harmless unmet @types/react peer warning; filter just that line.
-(cd "$WORK/time" && yarn install --frozen-lockfile --silent 2> >(grep -v "unmet peer dependency" >&2) && PUBLIC_URL=/time yarn -s build)
-cp -R "$WORK/time/build" "$OUT/time"
+(cd "$WORK/time" && yarn install --frozen-lockfile --silent 2> >(grep -v "unmet peer dependency" >&2) && PUBLIC_URL=/stories/time yarn -s build)
+cp -R "$WORK/time/build" "$OUT/stories/time"
 
-echo "Building /nobel/"
+echo "Building /stories/nobel/"
 git clone -q --depth 1 "https://github.com/$OWNER/nobel-prize-winners.git" "$WORK/nobel"
 # The repo commits its processed data, so the build needs no network or keys; it
-# exports a static site already based at /nobel/.
-(cd "$WORK/nobel" && npm ci --silent --no-audit --no-fund && npm run build --silent)
-cp -R "$WORK/nobel/out" "$OUT/nobel"
+# exports a static site based at /stories/nobel/.
+(cd "$WORK/nobel" && npm ci --silent --no-audit --no-fund && NEXT_PUBLIC_BASE_PATH=/stories/nobel npm run build --silent)
+cp -R "$WORK/nobel/out" "$OUT/stories/nobel"
 
-echo "Building /names/"
+echo "Building /stories/names/"
 git clone -q --depth 1 "https://github.com/$OWNER/baby-names.git" "$WORK/names"
 # Same as Nobel: processed data is committed, so no network or keys are needed,
-# and the export is already based at /names/.
-(cd "$WORK/names" && npm ci --silent --no-audit --no-fund && npm run build --silent)
-cp -R "$WORK/names/out" "$OUT/names"
+# and the export is based at /stories/names/.
+(cd "$WORK/names" && npm ci --silent --no-audit --no-fund && NEXT_PUBLIC_BASE_PATH=/stories/names npm run build --silent)
+cp -R "$WORK/names/out" "$OUT/stories/names"
 
-echo "Building /oscars/"
+echo "Building /stories/oscars/"
 git clone -q --depth 1 "https://github.com/$OWNER/best-picture.git" "$WORK/oscars"
 # Processed data, findings and provider logos are committed, so the build needs no
 # network or keys. (Refresh streaming availability in that repo with npm run fetch-data.)
 (
   cd "$WORK/oscars"
   npm ci --silent --no-audit --no-fund
-  npx vite build --base /oscars/ --outDir "$OLDPWD/$OUT/oscars" --emptyOutDir --logLevel error
+  npx vite build --base /stories/oscars/ --outDir "$OLDPWD/$OUT/stories/oscars" --emptyOutDir --logLevel error
 )
 
-echo "Building /spelling-bee/"
+echo "Building /stories/spelling-bee/"
 git clone -q --depth 1 "https://github.com/$OWNER/spelling-bee.git" "$WORK/spelling-bee"
 # Processed data and findings are committed, so the build needs no network, Python or
 # keys. The hometown map is optional: set SPELLING_BEE_MAPS_KEY (restricted to
-# briandaviddavidson.com/spelling-bee/*) and SPELLING_BEE_MAP_ID to use Google Maps;
+# briandaviddavidson.com/stories/spelling-bee/*) and SPELLING_BEE_MAP_ID to use Google Maps;
 # otherwise the page draws its SVG map.
 (
   cd "$WORK/spelling-bee"
   npm ci --silent --no-audit --no-fund
   VITE_GOOGLE_MAPS_API_KEY="${SPELLING_BEE_MAPS_KEY:-}" \
   VITE_GOOGLE_MAPS_MAP_ID="${SPELLING_BEE_MAP_ID:-}" \
-    npx vite build --base /spelling-bee/ --outDir "$OLDPWD/$OUT/spelling-bee" --emptyOutDir --logLevel error
+    npx vite build --base /stories/spelling-bee/ --outDir "$OLDPWD/$OUT/stories/spelling-bee" --emptyOutDir --logLevel error
 )
 
-echo "Building /redistricting/"
+echo "Building /stories/redistricting/"
 # Private repo, so clone over SSH with your own GitHub credentials. Processed data
 # is committed, so no network or data keys are needed. The Google map in chart 4 is
-# optional: set REDISTRICTING_MAPS_KEY (restricted to briandaviddavidson.com/redistricting/*)
+# optional: set REDISTRICTING_MAPS_KEY (restricted to briandaviddavidson.com/stories/redistricting/*)
 # and REDISTRICTING_MAP_ID to enable it; otherwise the page draws its SVG map.
 git clone -q --depth 1 "git@github.com:$OWNER/redistricting.git" "$WORK/redistricting"
 (
@@ -107,10 +109,10 @@ git clone -q --depth 1 "git@github.com:$OWNER/redistricting.git" "$WORK/redistri
   npm ci --silent --no-audit --no-fund
   VITE_GOOGLE_MAPS_API_KEY="${REDISTRICTING_MAPS_KEY:-}" \
   VITE_GOOGLE_MAPS_MAP_ID="${REDISTRICTING_MAP_ID:-}" \
-    npx vite build --base /redistricting/ --outDir "$OLDPWD/$OUT/redistricting" --emptyOutDir --logLevel error
+    npx vite build --base /stories/redistricting/ --outDir "$OLDPWD/$OUT/stories/redistricting" --emptyOutDir --logLevel error
 )
 
-echo "Building /cherry-blossoms/"
+echo "Building /stories/cherry-blossoms/"
 # Private repo for now, so clone over SSH like redistricting. Processed data and
 # findings are committed, so no network or keys are needed. Unlisted until launch
 # (spring 2027): no card and no sitemap entry; shared by link only.
@@ -118,10 +120,10 @@ git clone -q --depth 1 "git@github.com:$OWNER/cherry-blossoms.git" "$WORK/cherry
 (
   cd "$WORK/cherry-blossoms"
   npm ci --silent --no-audit --no-fund
-  npx vite build --base /cherry-blossoms/ --outDir "$OLDPWD/$OUT/cherry-blossoms" --emptyOutDir --logLevel error
+  npx vite build --base /stories/cherry-blossoms/ --outDir "$OLDPWD/$OUT/stories/cherry-blossoms" --emptyOutDir --logLevel error
 )
 
-echo "Building /congress/"
+echo "Building /stories/congress/"
 # Private repo, cloned over SSH like redistricting. Processed data and findings are
 # committed, so no network or keys are needed. Unlisted: no card and no sitemap entry;
 # shared by link only.
@@ -129,19 +131,19 @@ git clone -q --depth 1 "git@github.com:$OWNER/congress.git" "$WORK/congress"
 (
   cd "$WORK/congress"
   npm ci --silent --no-audit --no-fund
-  npx vite build --base /congress/ --outDir "$OLDPWD/$OUT/congress" --emptyOutDir --logLevel error
+  npx vite build --base /stories/congress/ --outDir "$OLDPWD/$OUT/stories/congress" --emptyOutDir --logLevel error
 )
 
-echo "Building /word/"
+echo "Building /stories/word/"
 git clone -q --depth 1 "https://github.com/$OWNER/word-of-the-year.git" "$WORK/word-of-the-year"
 # Processed data and findings are committed, so the build needs no network or keys.
 (
   cd "$WORK/word-of-the-year"
   npm ci --silent --no-audit --no-fund
-  npx vite build --base /word/ --outDir "$OLDPWD/$OUT/word" --emptyOutDir --logLevel error
+  npx vite build --base /stories/word/ --outDir "$OLDPWD/$OUT/stories/word" --emptyOutDir --logLevel error
 )
 
-echo "Building /housing/"
+echo "Building /stories/housing/"
 git clone -q --depth 1 "https://github.com/$OWNER/public-housing.git" "$WORK/public-housing"
 # Processed data and findings are committed, so the build needs no network or keys.
 # (HUD's data is refreshed in that repo; see its README.) Unlisted for now: no card
@@ -149,7 +151,19 @@ git clone -q --depth 1 "https://github.com/$OWNER/public-housing.git" "$WORK/pub
 (
   cd "$WORK/public-housing"
   npm ci --silent --no-audit --no-fund
-  npx vite build --base /housing/ --outDir "$OLDPWD/$OUT/housing" --emptyOutDir --logLevel error
+  npx vite build --base /stories/housing/ --outDir "$OLDPWD/$OUT/stories/housing" --emptyOutDir --logLevel error
 )
+
+# Give every story the shared top bar, reading line and end-of-story links.
+echo "Adding the story top bar"
+bar_css=$(shasum "$OUT/css/story-bar.css" | cut -c1-10)
+bar_js=$(shasum "$OUT/js/story-bar.js" | cut -c1-10)
+tags="<link rel=\"stylesheet\" href=\"/css/story-bar.css?v=$bar_css\"><script src=\"/js/story-bar.js?v=$bar_js\" defer></script>"
+for story in time nobel names oscars spelling-bee word redistricting cherry-blossoms congress housing; do
+  page="$OUT/stories/$story/index.html"
+  grep -q '</head>' "$page" || { echo "No </head> in $page" >&2; exit 1; }
+  sed -i.bak "s|</head>|$tags</head>|" "$page"
+  rm "$page.bak"
+done
 
 echo "Built $OUT/ ($(du -sh "$OUT" | cut -f1))"
