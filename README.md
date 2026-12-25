@@ -51,6 +51,7 @@ npx sass --no-source-map sass/portfolio.scss css/portfolio.css
 | `/stories/redistricting/` | [redistricting](https://github.com/briandaviddavidson/redistricting) (private), Vite build. **Unlisted:** no card and no sitemap entry; shared by link only |
 | `/stories/cherry-blossoms/` | [cherry-blossoms](https://github.com/briandaviddavidson/cherry-blossoms) (private), Vite build. **Unlisted until its spring 2027 launch:** no card and no sitemap entry |
 | `/stories/congress/` | [congress](https://github.com/briandaviddavidson/congress) (private), Vite build. **Unlisted:** no card and no sitemap entry; shared by link only |
+| `/stories/marvel/` | [marvel](https://github.com/briandaviddavidson/marvel), Vite build with `--base /stories/marvel/` |
 | `/time/`, `/nobel/`, … | Old story paths; each 301-redirects to `/stories/<name>/` (see `firebase.json`). Add a new story to `build.sh` under `/stories/` only |
 | `/projections/` | [projections](https://github.com/briandaviddavidson/projections), Maptime talk |
 | `/git-and-github/` | [git-and-github](https://github.com/briandaviddavidson/git-and-github), Maptime talk |
