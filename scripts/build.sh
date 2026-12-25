@@ -17,6 +17,7 @@
 #   /stories/word/             Vite build of briandaviddavidson/word-of-the-year
 #   /stories/housing/          Vite build of briandaviddavidson/public-housing (unlisted while
 #                              its remaining charts are built: no card, no sitemap entry)
+#   /stories/marvel/          Vite build of briandaviddavidson/marvel
 #   /projections/, /git-and-github/, /d3-maptime/
 #                              Maptime talk decks, from each repo's default branch
 set -euo pipefail
@@ -154,12 +155,21 @@ git clone -q --depth 1 "https://github.com/$OWNER/public-housing.git" "$WORK/pub
   npx vite build --base /stories/housing/ --outDir "$OLDPWD/$OUT/stories/housing" --emptyOutDir --logLevel error
 )
 
+echo "Building /stories/marvel/"
+git clone -q --depth 1 "https://github.com/$OWNER/marvel.git" "$WORK/marvel"
+# Processed data and findings are committed, so the build needs no network or keys.
+(
+  cd "$WORK/marvel"
+  npm ci --silent --no-audit --no-fund
+  npx vite build --base /stories/marvel/ --outDir "$OLDPWD/$OUT/stories/marvel" --emptyOutDir --logLevel error
+)
+
 # Give every story the shared top bar, reading line and end-of-story links.
 echo "Adding the story top bar"
 bar_css=$(shasum "$OUT/css/story-bar.css" | cut -c1-10)
 bar_js=$(shasum "$OUT/js/story-bar.js" | cut -c1-10)
 tags="<link rel=\"stylesheet\" href=\"/css/story-bar.css?v=$bar_css\"><script src=\"/js/story-bar.js?v=$bar_js\" defer></script>"
-for story in time nobel names oscars spelling-bee word redistricting cherry-blossoms congress housing; do
+for story in time nobel names oscars spelling-bee word redistricting cherry-blossoms congress housing marvel; do
   page="$OUT/stories/$story/index.html"
   grep -q '</head>' "$page" || { echo "No </head> in $page" >&2; exit 1; }
   sed -i.bak "s|</head>|$tags</head>|" "$page"
